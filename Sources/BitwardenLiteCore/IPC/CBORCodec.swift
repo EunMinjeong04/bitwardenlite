@@ -77,9 +77,10 @@ public enum CBORCodec {
     // MARK: - Decode
 
     public static func decode(_ data: Data) throws -> Value {
+        let bytes = data.startIndex == 0 ? data : Data(data)
         var offset = 0
-        let value = try decodeNext(from: data, offset: &offset)
-        guard offset == data.count else {
+        let value = try decodeNext(from: bytes, offset: &offset)
+        guard offset == bytes.count else {
             throw CBORError.trailingBytes
         }
         return value
@@ -88,9 +89,10 @@ public enum CBORCodec {
     /// Decodes a single CBOR item from the start of `data` and returns `(value, remainingBytes)`.
     /// Used by `FragmentFrame` (`FragmentHeader` CBOR followed immediately by raw fragment bytes).
     public static func decodePrefix(_ data: Data) throws -> (Value, Data) {
+        let bytes = data.startIndex == 0 ? data : Data(data)
         var offset = 0
-        let value = try decodeNext(from: data, offset: &offset)
-        return (value, Data(data.dropFirst(offset)))
+        let value = try decodeNext(from: bytes, offset: &offset)
+        return (value, Data(bytes.dropFirst(offset)))
     }
 
     private static func decodeNext(from data: Data, offset: inout Int) throws -> Value {

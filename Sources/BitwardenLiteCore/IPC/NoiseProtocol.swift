@@ -145,7 +145,10 @@ public enum NoiseProtocol {
                 withUnsafeBytes(of: &le) { nonceBytes.replaceSubrange(4..<12, with: $0) }
                 let chachaNonce = try ChaChaPoly.Nonce(data: nonceBytes)
                 let sealed = try ChaChaPoly.seal(plaintext, using: SymmetricKey(data: key), nonce: chachaNonce, authenticating: ad)
-                return sealed.ciphertext + sealed.tag
+                var out = Data(capacity: sealed.ciphertext.count + sealed.tag.count)
+                out.append(sealed.ciphertext)
+                out.append(sealed.tag)
+                return out
             } else {
                 // Noise AESGCM nonce: 4 zero bytes + 8-byte big-endian counter (matches snow)
                 var nonceBytes = Data(repeating: 0, count: 12)
@@ -153,7 +156,10 @@ public enum NoiseProtocol {
                 withUnsafeBytes(of: &be) { nonceBytes.replaceSubrange(4..<12, with: $0) }
                 let gcmNonce = try AES.GCM.Nonce(data: nonceBytes)
                 let sealed = try AES.GCM.seal(plaintext, using: SymmetricKey(data: key), nonce: gcmNonce, authenticating: ad)
-                return sealed.ciphertext + sealed.tag
+                var out = Data(capacity: sealed.ciphertext.count + sealed.tag.count)
+                out.append(sealed.ciphertext)
+                out.append(sealed.tag)
+                return out
             }
         }
 
@@ -167,8 +173,8 @@ public enum NoiseProtocol {
             guard key.count == 32, ciphertext.count >= 16 else {
                 throw NoiseError.decryptionFailed
             }
-            let ct = ciphertext.prefix(ciphertext.count - 16)
-            let tag = ciphertext.suffix(16)
+            let ct = Data(ciphertext.prefix(ciphertext.count - 16))
+            let tag = Data(ciphertext.suffix(16))
             if suite.usesChaChaPoly {
                 var nonceBytes = Data(repeating: 0, count: 12)
                 var le = nonce.littleEndian

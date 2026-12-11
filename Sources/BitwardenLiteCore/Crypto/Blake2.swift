@@ -274,7 +274,7 @@ public enum Blake2 {
     /// Computes HMAC-BLAKE2s-256 (block size 64 bytes, output size 32 bytes).
     public static func hmacBlake2s(key: Data, data: Data) -> Data {
         let blockSize = 64
-        var k = key.count > blockSize ? blake2s(key, outputLength: 32) : key
+        var k = key.count > blockSize ? blake2s(key, outputLength: 32) : Data(key)
         if k.count < blockSize {
             k.append(Data(repeating: 0, count: blockSize - k.count))
         }
