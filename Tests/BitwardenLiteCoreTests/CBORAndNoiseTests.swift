@@ -36,7 +36,8 @@ final class CBORAndNoiseTests: XCTestCase {
 
             let startFrame = try initiator.writeStartMessage()
             try responder.readStartMessage(startFrame)
-            let (finishFrame, var responderTransport) = try responder.writeResponseMessage()
+            let (finishFrame, initialResponderTransport) = try responder.writeResponseMessage()
+            var responderTransport = initialResponderTransport
             var initiatorTransport = try initiator.readResponseMessage(finishFrame)
 
             // Initiator -> Responder
