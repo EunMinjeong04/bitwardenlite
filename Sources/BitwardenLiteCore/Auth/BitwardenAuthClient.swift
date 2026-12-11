@@ -318,7 +318,7 @@ public final class BitwardenAuthClient {
     }
 
     public static func parseTwoFactorPrompt(_ data: Data) -> TwoFactorPrompt? {
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             return nil
         }
 

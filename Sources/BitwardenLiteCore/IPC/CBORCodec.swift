@@ -22,6 +22,22 @@ public enum CBORCodec {
         case bool(Bool)
         case null
 
+        public static func == (lhs: Value, rhs: Value) -> Bool {
+            switch (lhs, rhs) {
+            case (.unsigned(let a), .unsigned(let b)): return a == b
+            case (.negative(let a), .negative(let b)): return a == b
+            case (.bytes(let a), .bytes(let b)): return a == b
+            case (.text(let a), .text(let b)): return a == b
+            case (.array(let a), .array(let b)): return a == b
+            case (.map(let a), .map(let b)):
+                guard a.count == b.count else { return false }
+                return zip(a, b).allSatisfy { $0.0 == $1.0 && $0.1 == $1.1 }
+            case (.bool(let a), .bool(let b)): return a == b
+            case (.null, .null): return true
+            default: return false
+            }
+        }
+
         public var textValue: String? {
             if case .text(let s) = self { return s }
             return nil

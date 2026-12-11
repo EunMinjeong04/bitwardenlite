@@ -249,15 +249,15 @@ public enum Argon2id {
             let base = raw.bindMemory(to: UInt8.self).baseAddress!
             for i in 0..<qwordsInBlock {
                 let o = i * 8
-                dst[i] =
-                    UInt64(base[o]) |
-                    (UInt64(base[o + 1]) << 8) |
-                    (UInt64(base[o + 2]) << 16) |
-                    (UInt64(base[o + 3]) << 24) |
-                    (UInt64(base[o + 4]) << 32) |
-                    (UInt64(base[o + 5]) << 40) |
-                    (UInt64(base[o + 6]) << 48) |
-                    (UInt64(base[o + 7]) << 56)
+                var word: UInt64 = UInt64(base[o])
+                word |= UInt64(base[o + 1]) << 8
+                word |= UInt64(base[o + 2]) << 16
+                word |= UInt64(base[o + 3]) << 24
+                word |= UInt64(base[o + 4]) << 32
+                word |= UInt64(base[o + 5]) << 40
+                word |= UInt64(base[o + 6]) << 48
+                word |= UInt64(base[o + 7]) << 56
+                dst[i] = word
             }
         }
     }

@@ -65,15 +65,15 @@ public enum Blake2 {
         var m = [UInt64](repeating: 0, count: 16)
         for i in 0..<16 {
             let base = offset + i * 8
-            m[i] =
-                UInt64(block[base]) |
-                (UInt64(block[base + 1]) << 8) |
-                (UInt64(block[base + 2]) << 16) |
-                (UInt64(block[base + 3]) << 24) |
-                (UInt64(block[base + 4]) << 32) |
-                (UInt64(block[base + 5]) << 40) |
-                (UInt64(block[base + 6]) << 48) |
-                (UInt64(block[base + 7]) << 56)
+            var word: UInt64 = UInt64(block[base])
+            word |= UInt64(block[base + 1]) << 8
+            word |= UInt64(block[base + 2]) << 16
+            word |= UInt64(block[base + 3]) << 24
+            word |= UInt64(block[base + 4]) << 32
+            word |= UInt64(block[base + 5]) << 40
+            word |= UInt64(block[base + 6]) << 48
+            word |= UInt64(block[base + 7]) << 56
+            m[i] = word
         }
 
         var v = [UInt64](repeating: 0, count: 16)
